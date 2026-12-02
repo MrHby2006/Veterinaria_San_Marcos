@@ -7,7 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import cl.veterinaria.catalogo.dto.PrecioDTO;
+import cl.veterinaria.catalogo.model.Especie;
 import cl.veterinaria.catalogo.model.Medicamento;
+import cl.veterinaria.catalogo.repository.EspecieRepository;
 import cl.veterinaria.catalogo.repository.MedicamentoRepository;
 
 @Service
@@ -15,10 +17,12 @@ public class MedicamentoService {
 
     private final MedicamentoRepository repository;
     private final PermisoService permisoService;
+    private final EspecieRepository especieRepository;
 
-    public MedicamentoService(MedicamentoRepository repository, PermisoService permisoService) {
+    public MedicamentoService(MedicamentoRepository repository, PermisoService permisoService, EspecieRepository especieRepository) {
         this.repository = repository;
         this.permisoService = permisoService;
+        this.especieRepository = especieRepository;
     }
 
     // Pagina Medicamentos. Si llega una especie, solo los que sirven para esa especie
@@ -55,5 +59,46 @@ public class MedicamentoService {
         }
         medicamento.setStockActual(medicamento.getStockActual() - cantidad);
         return repository.save(medicamento);
+    }
+
+    public Medicamento crear(Medicamento datos, Long idUsuario) {
+        permisoService.validarAdmin(idUsuario);
+
+        if (datos.getNombreComercial() == null || datos.getNombreComercial().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre comercial es obligatorio");
+        }
+        if (repository.existsByNombreComercialIgnoreCase(datos.getNombreComercial().trim())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un medicamento con ese nombre comercial");
+        }
+        if (datos.getPrecioUnitario() == null || datos.getPrecioUnitario() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio unitario debe ser 0 o mayor");
+        }
+        if (datos.getStockActual() == null || datos.getStockActual() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El stock actual debe ser 0 o mayor");
+        }
+
+        Medicamento nuevo = new Medicamento();
+        nuevo.setNombreComercial(datos.getNombreComercial().trim());
+        nuevo.setPrincipioActivo(datos.getPrincipioActivo());
+        nuevo.setPresentacion(datos.getPresentacion());
+        nuevo.setCategoria(datos.getCategoria());
+        nuevo.setPrecioUnitario(datos.getPrecioUnitario());
+        nuevo.setStockActual(datos.getStockActual());
+        nuevo.setImagen(datos.getImagen());
+
+        if (datos.getEspecies() != null && !datos.getEspecies().isEmpty()) {
+            List<Long> idsEspecies = datos.getEspecies().stream()
+                    .map(Especie::getId)
+                    .toList();
+            List<Especie> especiesEncontradas = especieRepository.findAllById(idsEspecies);
+            if (especiesEncontradas.size() != idsEspecies.size()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Una o más especies no existen");
+            }
+            nuevo.setEspecies(especiesEncontradas);
+        } else {
+            nuevo.setEspecies(List.of());
+        }
+
+        return repository.save(nuevo);
     }
 }
