@@ -10,4 +10,6 @@ public interface ServicioRepository extends JpaRepository<Servicio, Long> {
 
     // Filtro por categoria de la pagina Servicios (Consultas, Cirugía, etc.)
     List<Servicio> findByCategoria(String categoria);
+
+    boolean existsByNombreIgnoreCase(String trim);
 }

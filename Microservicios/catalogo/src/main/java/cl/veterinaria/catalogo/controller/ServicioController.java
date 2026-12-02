@@ -2,9 +2,11 @@ package cl.veterinaria.catalogo.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -57,5 +59,18 @@ public class ServicioController {
     public ResponseEntity<Servicio> cambiarPrecio(@PathVariable Long id, @Valid @RequestBody PrecioDTO datos,
             @Parameter(description = "Id del usuario que inicio sesion", example = "1") @RequestParam Long idUsuario) {
         return ResponseEntity.ok(service.cambiarPrecio(id, datos, idUsuario));
+    }
+
+    @PostMapping
+    @Operation(summary = "Crear un servicio", description = "Solo Administrador. Registra un nuevo servicio veterinario")
+    @ApiResponse(responseCode = "201", description = "Servicio creado")
+    @ApiResponse(responseCode = "400", description = "Datos invalidos")
+    @ApiResponse(responseCode = "403", description = "Quien lo pide no es administrador")
+    @ApiResponse(responseCode = "409", description = "Ya existe un servicio con ese nombre")
+    public ResponseEntity<Servicio> crear(
+            @Valid @RequestBody Servicio datos,
+            @Parameter(description = "Id del usuario que inicio sesion", example = "1") @RequestParam Long idUsuario) {
+        Servicio creado = service.crear(datos, idUsuario);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 }

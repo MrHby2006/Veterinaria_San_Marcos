@@ -42,4 +42,27 @@ public class ServicioService {
         servicio.setPrecio(datos.getPrecio());
         return repository.save(servicio);
     }
+
+    public Servicio crear(Servicio datos, Long idUsuario) {
+        permisoService.validarAdmin(idUsuario);
+
+        if (datos.getNombre() == null || datos.getNombre().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre del servicio es obligatorio");
+        }
+        if (repository.existsByNombreIgnoreCase(datos.getNombre().trim())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un servicio con ese nombre");
+        }
+        if (datos.getPrecio() == null || datos.getPrecio() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio debe ser 0 o mayor");
+        }
+
+        Servicio nuevo = new Servicio();
+        nuevo.setNombre(datos.getNombre().trim());
+        nuevo.setDescripcion(datos.getDescripcion());
+        nuevo.setCategoria(datos.getCategoria());
+        nuevo.setPrecio(datos.getPrecio());
+        nuevo.setImagen(datos.getImagen());
+
+        return repository.save(nuevo);
+    }
 }
