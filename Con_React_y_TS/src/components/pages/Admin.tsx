@@ -19,17 +19,39 @@ function Admin() {
         <div className = "container my-4">
             <h2 className = "fw-bold text-center" style = {{ color: "#2F3E46", fontSize: "40px" }}>⚙️ Panel de administración</h2>
 
-            <h4 className = "mt-3 mb-4 text-center" style = {{ color: "#2F3E46" }}>Desde aquí puedes administrar los servicios, los usuarios y los médicos del sitio.</h4>
+            <h4 className = "mt-3 mb-4 text-center" style = {{ color: "#2F3E46" }}>Desde aquí puedes administrar los servicios, los medicamentos, los usuarios y los médicos del sitio.</h4>
 
             <div className = "row justify-content-center g-4">
 
-                {/* Tarjeta para ir al mantenedor de servicios */}
+                {/* Tarjeta para ir al mantenedor de precios */}
                 <div className = "col-12 col-md-6 col-lg-4">
                     <div className = "card shadow-sm h-100 p-4 text-center">
                         <h3>Precios</h3>
                         <p>Edita los precios de los servicios y medicamentos del catálogo.</p>
                         <Link className = "btn btn-primary mt-auto" to = "/admin/servicios">
                             Ir a precios
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Tarjeta para crear un nuevo servicio */}
+                <div className = "col-12 col-md-6 col-lg-4">
+                    <div className = "card shadow-sm h-100 p-4 text-center">
+                        <h3>Nuevo servicio</h3>
+                        <p>Registra un nuevo servicio veterinario en el catálogo.</p>
+                        <Link className = "btn btn-primary mt-auto" to = "/admin/crear-servicio">
+                            Crear servicio
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Tarjeta para crear un nuevo medicamento */}
+                <div className = "col-12 col-md-6 col-lg-4">
+                    <div className = "card shadow-sm h-100 p-4 text-center">
+                        <h3>Nuevo medicamento</h3>
+                        <p>Registra un nuevo medicamento en el catálogo de la tienda.</p>
+                        <Link className = "btn btn-primary mt-auto" to = "/admin/crear-medicamento">
+                            Crear medicamento
                         </Link>
                     </div>
                 </div>

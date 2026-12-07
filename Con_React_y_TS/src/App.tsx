@@ -18,6 +18,8 @@ import Admin from './components/pages/Admin'
 import Admin_servicios from './components/pages/Admin_servicios'
 import Admin_usuarios from './components/pages/Admin_usuarios'
 import Admin_medicos from './components/pages/Admin_medicos'
+import Admin_crear_servicio from './components/pages/Admin_crear_servicio'
+import Admin_crear_medicamento from './components/pages/Admin_crear_medicamento'
 import Recepcionista from './components/pages/Recepcionista'
 
 
@@ -111,6 +113,16 @@ function App() {
         <Route
           path = '/admin/medicos'
           element = {<Admin_medicos />}
+        />
+
+        <Route
+          path = '/admin/crear-servicio'
+          element = {<Admin_crear_servicio />}
+        />
+
+        <Route
+          path = '/admin/crear-medicamento'
+          element = {<Admin_crear_medicamento />}
         />
 
         <Route
