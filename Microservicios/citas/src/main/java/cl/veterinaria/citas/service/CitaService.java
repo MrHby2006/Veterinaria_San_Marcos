@@ -61,6 +61,10 @@ public class CitaService {
         if (servicio == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El servicio seleccionado no existe");
         }
+        // Boolean.FALSE.equals(...) es true solo si activo es false (si viene null no se cae)
+        if (Boolean.FALSE.equals(servicio.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El servicio " + servicio.getNombre() + " ya no esta disponible");
+        }
 
         // 4. Fecha y hora dentro del horario de atencion (las mismas reglas del front)
         validarHorario(datos.getFecha(), datos.getHora());

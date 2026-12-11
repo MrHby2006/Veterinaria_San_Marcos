@@ -44,6 +44,10 @@ public class CompraService {
         if (medicamento == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El medicamento no existe");
         }
+        // Boolean.FALSE.equals(...) es true solo si activo es false (si viene null no se cae)
+        if (Boolean.FALSE.equals(medicamento.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, medicamento.getNombreComercial() + " ya no esta disponible");
+        }
 
         // 3. Si ya estaba en el carrito se suma la cantidad, si no se crea la fila
         Optional<Compra> enCarrito = repository.findByIdUsuarioAndIdMedicamentoAndPagadoFalse(datos.getIdUsuario(), datos.getIdMedicamento());
@@ -107,6 +111,9 @@ public class CompraService {
             MedicamentoDTO medicamento = catalogoClient.buscarMedicamento(compra.getIdMedicamento());
             if (medicamento == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Un medicamento de tu carrito ya no existe, quitalo para poder pagar");
+            }
+            if (Boolean.FALSE.equals(medicamento.getActivo())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, medicamento.getNombreComercial() + " ya no esta disponible, quitalo del carrito para poder pagar");
             }
             validarStock(medicamento, compra.getCantidad());
             medicamentos.add(medicamento);
