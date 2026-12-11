@@ -64,4 +64,9 @@ public class Medicamento {
     )
     @Schema(description = "Especies para las que sirve el medicamento")
     private List<Especie> especies;
+
+    // El admin lo desactiva en vez de borrarlo: asi las citas y compras antiguas no se rompen
+    @Column(nullable = false)
+    @Schema(description = "Si es false, el medicamento no se muestra en la tienda ni se puede comprar", example = "true")
+    private Boolean activo = true;
 }

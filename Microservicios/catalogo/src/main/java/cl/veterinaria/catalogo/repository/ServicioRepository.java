@@ -8,8 +8,12 @@ import cl.veterinaria.catalogo.model.Servicio;
 
 public interface ServicioRepository extends JpaRepository<Servicio, Long> {
 
-    // Filtro por categoria de la pagina Servicios (Consultas, Cirugía, etc.)
-    List<Servicio> findByCategoria(String categoria);
+    // Pagina Servicios: solo los activos
+    List<Servicio> findByActivoTrue();
 
-    boolean existsByNombreIgnoreCase(String trim);
+    // Filtro por categoria de la pagina Servicios (Consultas, Cirugía, etc.), solo los activos
+    List<Servicio> findByCategoriaAndActivoTrue(String categoria);
+
+    // Para no repetir un servicio (ej: "consulta general" y "Consulta general")
+    boolean existsByNombreIgnoreCase(String nombre);
 }

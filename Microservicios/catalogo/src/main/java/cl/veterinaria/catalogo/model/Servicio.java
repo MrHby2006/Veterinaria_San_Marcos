@@ -39,4 +39,9 @@ public class Servicio {
     @Column(nullable = false, length = 150)
     @Schema(description = "Ruta de la imagen en el front", example = "/img/Servicios/consulta.jpg")
     private String imagen;
+
+    // El admin lo desactiva en vez de borrarlo: asi las citas y compras antiguas no se rompen
+    @Column(nullable = false)
+    @Schema(description = "Si es false, el servicio no se muestra en la pagina ni se puede reservar", example = "true")
+    private Boolean activo = true;
 }
