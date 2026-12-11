@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import CardMedicamento from "../molecules/CardMedicamento";
 import type { Medicamento } from "../molecules/CardMedicamento";
 import FiltroEspecie from "../molecules/FiltroEspecie";
+import type { Especie } from "../molecules/SelectEspecie";
 import CampoFormulario from "../molecules/CampoFormulario";
 import { API } from "../../data/api";
 
@@ -9,6 +10,9 @@ function Medicamentos() {
 
     // Medicamentos que llegan del backend (microservicio catalogo)
     const [medicamentos, setMedicamentos] = useState<Medicamento[]>([]);
+
+    // Especies para el filtro (si el admin agrega una nueva, aparece sola)
+    const [especies, setEspecies] = useState<Especie[]>([]);
 
     // Estados para guardar la especie elegida y lo que se escribe en el buscador
     const [especie, setEspecie] = useState("Todas");
@@ -25,13 +29,24 @@ function Medicamentos() {
             })
             .then((datos) => setMedicamentos(datos))
             .catch(() => alert("No se pudieron cargar los medicamentos"));
+
+        fetch(API + "/api/especies")
+            .then((respuesta) => {
+                if (!respuesta.ok) {
+                    throw new Error("Error al consultar las especies");
+                }
+                return respuesta.json();
+            })
+            .then((datos) => setEspecies(datos))
+            .catch(() => alert("No se pudieron cargar las especies"));
     }, []);
 
     // Decide si una tarjeta se muestra (true) o se esconde (false)
-    const mostrar = (especieMedicamento: string, nombre: string) => {
+    const mostrar = (especiesMedicamento: string[], nombre: string) => {
 
         // Si se eligió una especie y el medicamento no es para ella, se esconde
-        if (especie !== "Todas" && !especieMedicamento.includes(especie)) {
+        // (especiesMedicamento es la lista de nombres, ej: ["Perro", "Gato"])
+        if (especie !== "Todas" && !especiesMedicamento.includes(especie)) {
             return false;
         }
         // Si el nombre no contiene lo escrito en el buscador, se esconde
@@ -48,7 +63,7 @@ function Medicamentos() {
     };
 
     // Solo los medicamentos que pasan los filtros
-    const medicamentosFiltrados = medicamentos.filter((medicamento) => mostrar(textoEspecies(medicamento), medicamento.nombreComercial));
+    const medicamentosFiltrados = medicamentos.filter((medicamento) => mostrar(medicamento.especies.map((especieMed) => especieMed.nombre), medicamento.nombreComercial));
 
     return (
         <div className = "container my-4">
@@ -60,6 +75,7 @@ function Medicamentos() {
                     <FiltroEspecie
                         valor = {especie}
                         alCambiar = {setEspecie}
+                        especies = {especies}
                     />
                 </div>
 

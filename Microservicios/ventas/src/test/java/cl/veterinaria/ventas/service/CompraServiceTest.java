@@ -117,4 +117,38 @@ class CompraServiceTest {
         CompraDTO res = service.marcarEntregado(20L, 9L);
         assertTrue(res.getEntregado());
     }
+
+    @Test
+    void agregarAlCarrito_medicamentoDesactivadoLanzaBadRequest() {
+        AgregarCarritoDTO dto = new AgregarCarritoDTO();
+        dto.setIdUsuario(5L);
+        dto.setIdMedicamento(3L);
+        dto.setCantidad(1);
+        medDTO.setActivo(false);
+
+        when(catalogoClient.buscarMedicamento(3L)).thenReturn(medDTO);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.agregarAlCarrito(dto));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void pagar_conMedicamentoDesactivadoNoDescuentaNada() {
+        Compra item = new Compra();
+        item.setId(20L);
+        item.setIdUsuario(5L);
+        item.setIdMedicamento(3L);
+        item.setCantidad(2);
+        item.setPrecio(8500);
+        item.setPagado(false);
+        medDTO.setActivo(false);
+
+        when(repository.findByIdUsuarioAndPagadoFalse(5L)).thenReturn(List.of(item));
+        when(catalogoClient.buscarMedicamento(3L)).thenReturn(medDTO);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.pagar(5L));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(catalogoClient, never()).descontarStock(any(), any());
+    }
 }

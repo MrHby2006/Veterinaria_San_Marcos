@@ -30,6 +30,13 @@ const servicios = [
   { id: 3, nombre: "Castración", categoria: "Cirugía", descripcion: "Operación", precio: 50000, imagen: "/img/castracion.jpg" },
 ];
 
+// Las opciones de los filtros también vienen del backend
+const especies = [perro, gato];
+const categorias = [
+  { id: 1, nombre: "Consultas", tipo: "Servicio" },
+  { id: 3, nombre: "Cirugía", tipo: "Servicio" },
+];
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -37,7 +44,10 @@ afterEach(() => {
 
 test("el filtro de especie muestra solo los medicamentos para gato", async () => {
 
-  vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(respuestaFalsa(medicamentos));
+  // 1ª llamada: medicamentos. 2ª llamada: especies del filtro
+  vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(respuestaFalsa(medicamentos))
+    .mockResolvedValueOnce(respuestaFalsa(especies));
 
   const { container } = render(
     <MemoryRouter>
@@ -48,6 +58,7 @@ test("el filtro de especie muestra solo los medicamentos para gato", async () =>
   // Esperamos a que lleguen los datos: al principio se ven los 3 medicamentos
   await screen.findByText(/NexGard/);
   expect(container.querySelectorAll(".col-12.col-md-6.col-lg-4").length).toBe(3);
+  await screen.findByRole("option", { name: "Gato" });
 
   fireEvent.change(screen.getByLabelText("Filtrar por especie"), { target: { value: "Gato" } });
 
@@ -59,7 +70,10 @@ test("el filtro de especie muestra solo los medicamentos para gato", async () =>
 
 test("el buscador encuentra un medicamento sin importar las mayúsculas", async () => {
 
-  vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(respuestaFalsa(medicamentos));
+  // 1ª llamada: medicamentos. 2ª llamada: especies del filtro
+  vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(respuestaFalsa(medicamentos))
+    .mockResolvedValueOnce(respuestaFalsa(especies));
 
   const { container } = render(
     <MemoryRouter>
@@ -79,7 +93,10 @@ test("el buscador encuentra un medicamento sin importar las mayúsculas", async 
 
 test("el filtro de categoría muestra solo los servicios de cirugía", async () => {
 
-  vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(respuestaFalsa(servicios));
+  // 1ª llamada: servicios. 2ª llamada: categorías del filtro
+  vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(respuestaFalsa(servicios))
+    .mockResolvedValueOnce(respuestaFalsa(categorias));
 
   const { container } = render(
     <MemoryRouter>
@@ -89,11 +106,29 @@ test("el filtro de categoría muestra solo los servicios de cirugía", async () 
 
   // Esperamos a que lleguen los datos del backend simulado
   await screen.findByText("Consulta general");
+  await screen.findByRole("option", { name: "Cirugía" });
 
   fireEvent.change(screen.getByLabelText("Filtrar por categoría"), { target: { value: "Cirugía" } });
 
   // Hay 2 servicios de cirugía
   expect(container.querySelectorAll(".col-12.col-md-6.col-lg-4").length).toBe(2);
   expect(screen.queryByText("Consulta general")).toBe(null);
+
+});
+
+test("una especie nueva creada por el admin aparece sola en el filtro", async () => {
+
+  // El backend ya tiene la especie "Hurón" (la agregó el admin)
+  vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(respuestaFalsa(medicamentos))
+    .mockResolvedValueOnce(respuestaFalsa([perro, gato, { id: 5, nombre: "Hurón" }]));
+
+  render(
+    <MemoryRouter>
+      <Medicamentos />
+    </MemoryRouter>
+  );
+
+  expect(await screen.findByRole("option", { name: "Hurón" })).not.toBe(null);
 
 });

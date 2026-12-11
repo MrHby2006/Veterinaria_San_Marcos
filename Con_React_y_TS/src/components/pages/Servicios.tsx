@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import CardServicio from "../molecules/CardServicio";
 import type { Servicio } from "../molecules/CardServicio";
 import FiltroCategoria from "../molecules/FiltroCategoria";
+import type { Categoria } from "../molecules/FiltroCategoria";
 import CampoFormulario from "../molecules/CampoFormulario";
 import { API } from "../../data/api";
 
@@ -9,6 +10,9 @@ function Servicios() {
 
     // Servicios que llegan del backend (microservicio catalogo)
     const [servicios, setServicios] = useState<Servicio[]>([]);
+
+    // Categorías para el filtro (si el admin crea una nueva, aparece sola)
+    const [categorias, setCategorias] = useState<Categoria[]>([]);
 
     // Estados para guardar la categoría elegida y lo que se escribe en el buscador
     const [categoria, setCategoria] = useState("Todas");
@@ -25,6 +29,16 @@ function Servicios() {
             })
             .then((datos) => setServicios(datos))
             .catch(() => alert("No se pudieron cargar los servicios"));
+
+        fetch(API + "/api/categorias?tipo=Servicio")
+            .then((respuesta) => {
+                if (!respuesta.ok) {
+                    throw new Error("Error al consultar las categorías");
+                }
+                return respuesta.json();
+            })
+            .then((datos) => setCategorias(datos))
+            .catch(() => alert("No se pudieron cargar las categorías"));
     }, []);
 
     // Decide si una tarjeta se muestra (true) o se esconde (false)
@@ -56,6 +70,7 @@ function Servicios() {
                     <FiltroCategoria
                         valor = {categoria}
                         alCambiar = {setCategoria}
+                        categorias = {categorias}
                     />
                 </div>
 

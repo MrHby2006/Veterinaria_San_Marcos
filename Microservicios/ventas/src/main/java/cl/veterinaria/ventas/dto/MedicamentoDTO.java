@@ -11,4 +11,6 @@ public class MedicamentoDTO {
     private Integer precioUnitario;
     private Integer stockActual;
     private String imagen;
+    // false = el admin lo desactivo y ya no se puede comprar
+    private Boolean activo;
 }

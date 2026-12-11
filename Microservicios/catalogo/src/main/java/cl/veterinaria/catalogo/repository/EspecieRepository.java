@@ -10,4 +10,7 @@ public interface EspecieRepository extends JpaRepository<Especie, Long> {
 
     // Ordenadas por id: Perro, Gato, Conejo, Ave (findAll no asegura ningun orden)
     List<Especie> findAllByOrderByIdAsc();
+
+    // Para no repetir una especie (ej: "perro" y "Perro")
+    boolean existsByNombreIgnoreCase(String nombre);
 }

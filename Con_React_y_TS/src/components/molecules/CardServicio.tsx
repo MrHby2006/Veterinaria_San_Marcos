@@ -8,6 +8,7 @@ export interface Servicio {
     descripcion: string;
     precio: number;
     imagen: string;
+    activo: boolean; // false = el admin lo desactivó (solo lo ve Admin > Servicios)
 }
 
 interface CardServicioProps {

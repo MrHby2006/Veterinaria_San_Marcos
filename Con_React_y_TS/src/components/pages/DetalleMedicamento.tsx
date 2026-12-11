@@ -86,7 +86,12 @@ function DetalleMedicamento() {
                     <p className = "fs-3 fw-bold mt-3">Precio: ${medicamento.precioUnitario}</p>
 
                     <div className = "d-flex flex-wrap gap-3 mt-3">
-                        <BotonAddCarro idMedicamento = {medicamento.id} />
+                        {/* Si el admin lo desactivó, se puede ver pero no comprar */}
+                        {medicamento.activo ? (
+                            <BotonAddCarro idMedicamento = {medicamento.id} />
+                        ) : (
+                            <p className = "fs-5 fw-bold mb-0">Este medicamento ya no está disponible</p>
+                        )}
                         <BotonVolverMed />
                     </div>
                 </div>

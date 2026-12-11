@@ -25,7 +25,7 @@ spring:
             - id: catalogo
               uri: lb://catalogo
               predicates:
-                - Path=/api/servicios/**,/api/medicamentos/**,/api/especies/**
+                - Path=/api/servicios/**,/api/medicamentos/**,/api/especies/**,/api/categorias/**
 
             - id: citas
               uri: lb://citas

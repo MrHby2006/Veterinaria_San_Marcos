@@ -1,9 +1,17 @@
+// Datos de cada categoría que manda el microservicio catalogo (GET /api/categorias)
+export interface Categoria {
+    id: number;
+    nombre: string;
+    tipo: string; // Servicio o Medicamento
+}
+
 interface FiltroCategoriaProps {
     valor: string; // Categoría elegida
     alCambiar: (valor: string) => void; // Función para actualizar la categoría
+    categorias: Categoria[]; // Opciones del select, las consulta la página
 }
 
-function FiltroCategoria({valor, alCambiar}: FiltroCategoriaProps) {
+function FiltroCategoria({valor, alCambiar, categorias}: FiltroCategoriaProps) {
     return (
         <div className = "mb-3">
             <label className = "form-label fw-bold" htmlFor = "filtroCategoria">
@@ -17,12 +25,10 @@ function FiltroCategoria({valor, alCambiar}: FiltroCategoriaProps) {
                 onChange = {(e) => alCambiar(e.target.value)}
             >
                 <option value = "Todas">Todas</option>
-                <option value = "Consultas">Consultas</option>
-                <option value = "Vacunación">Vacunación</option>
-                <option value = "Cirugía">Cirugía</option>
-                <option value = "Desparasitación">Desparasitación</option>
-                <option value = "Exámenes">Exámenes</option>
-                <option value = "Otros">Otros</option>
+                {/* Una opción por cada categoría: si el admin crea una nueva, aparece sola */}
+                {categorias.map((categoria) => (
+                    <option key = {categoria.id} value = {categoria.nombre}>{categoria.nombre}</option>
+                ))}
             </select>
         </div>
     )

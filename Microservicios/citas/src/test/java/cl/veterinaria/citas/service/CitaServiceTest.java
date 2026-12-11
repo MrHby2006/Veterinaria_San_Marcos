@@ -200,4 +200,28 @@ class CitaServiceTest {
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.asignarMedico(100L, 3L, 9L));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
     }
+
+    @Test
+    void reservar_servicioDesactivadoLanzaBadRequest() {
+        ReservaDTO req = new ReservaDTO();
+        req.setIdUsuario(5L);
+        req.setNombreMascota("Firulais");
+        req.setIdEspecie(1L);
+        req.setIdServicio(2L);
+        req.setFecha(proximoDiaHabil);
+        req.setHora(LocalTime.of(11, 0));
+
+        ServicioDTO srv = new ServicioDTO();
+        srv.setId(2L);
+        srv.setNombre("Vacunacion");
+        srv.setPrecio(18500);
+        srv.setActivo(false);
+
+        when(catalogoClient.existeEspecie(1L)).thenReturn(true);
+        when(catalogoClient.buscarServicio(2L)).thenReturn(srv);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.reservar(req));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(citaRepository, never()).save(any());
+    }
 }

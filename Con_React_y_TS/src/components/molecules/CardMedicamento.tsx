@@ -11,6 +11,7 @@ export interface Medicamento {
     stockActual: number;
     precioUnitario: number;
     imagen: string;
+    activo: boolean; // false = el admin lo desactivó y ya no se puede comprar
 }
 
 interface CardMedProps {
