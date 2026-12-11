@@ -19,7 +19,7 @@ function Admin() {
         <div className = "container my-4">
             <h2 className = "fw-bold text-center" style = {{ color: "#2F3E46", fontSize: "40px" }}>⚙️ Panel de administración</h2>
 
-            <h4 className = "mt-3 mb-4 text-center" style = {{ color: "#2F3E46" }}>Desde aquí puedes administrar los servicios, los medicamentos, los usuarios y los médicos del sitio.</h4>
+            <h4 className = "mt-3 mb-4 text-center" style = {{ color: "#2F3E46" }}>Desde aquí puedes administrar los precios, los servicios, los medicamentos, las categorías, los usuarios y los médicos del sitio.</h4>
 
             <div className = "row justify-content-center g-4">
 
@@ -34,24 +34,35 @@ function Admin() {
                     </div>
                 </div>
 
-                {/* Tarjeta para crear un nuevo servicio */}
+                {/* Tarjeta para ir al mantenedor de servicios */}
                 <div className = "col-12 col-md-6 col-lg-4">
                     <div className = "card shadow-sm h-100 p-4 text-center">
-                        <h3>Nuevo servicio</h3>
-                        <p>Registra un nuevo servicio veterinario en el catálogo.</p>
+                        <h3>Servicios</h3>
+                        <p>Agrega servicios nuevos o desactiva los que la clínica ya no ofrece.</p>
                         <Link className = "btn btn-primary mt-auto" to = "/admin/crear-servicio">
-                            Crear servicio
+                            Ir a servicios
                         </Link>
                     </div>
                 </div>
 
-                {/* Tarjeta para crear un nuevo medicamento */}
+                {/* Tarjeta para ir al mantenedor de medicamentos */}
                 <div className = "col-12 col-md-6 col-lg-4">
                     <div className = "card shadow-sm h-100 p-4 text-center">
-                        <h3>Nuevo medicamento</h3>
-                        <p>Registra un nuevo medicamento en el catálogo de la tienda.</p>
+                        <h3>Medicamentos</h3>
+                        <p>Agrega medicamentos nuevos, repone el stock o desactiva los que ya no se venden.</p>
                         <Link className = "btn btn-primary mt-auto" to = "/admin/crear-medicamento">
-                            Crear medicamento
+                            Ir a medicamentos
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Tarjeta para ir a categorías y especies */}
+                <div className = "col-12 col-md-6 col-lg-4">
+                    <div className = "card shadow-sm h-100 p-4 text-center">
+                        <h3>Categorías y especies</h3>
+                        <p>Agrega categorías para servicios y medicamentos, o especies nuevas que atiende la clínica.</p>
+                        <Link className = "btn btn-primary mt-auto" to = "/admin/categorias">
+                            Ir a categorías
                         </Link>
                     </div>
                 </div>
